@@ -1,0 +1,153 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma • Estudo de deformação</title>
+<style>
+*{box-sizing:border-box}body{background:#10161d;color:#eff3f6;margin:0;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1150px;margin:auto;padding:20px}header,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:21px;margin:0}header{margin-bottom:18px}small,footer{color:#acbdcd;font-size:12px}b{color:#70e1ce}article{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:16px}section,aside{border:1px solid #344350;border-radius:18px;overflow:hidden;background:#19222d}section{position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 12%,#53657a,#273748 65%,#1a2634)}#view{display:block;width:100%;touch-action:none;cursor:grab}aside{padding:18px}button{font:inherit;font-size:13px;cursor:pointer;background:#263545;color:#eef4ff;padding:9px 8px;border:1px solid #3c5061;border-radius:9px;flex:1}button:hover{border-color:#76dfd3}button.on{background:#70e1ce;color:#0f2b2e;border-color:transparent}h2{font-size:12px;color:#94aaba;text-transform:uppercase;letter-spacing:1.6px;margin:18px 0 10px}h2:first-child{margin-top:0}label{display:block;margin:13px 0 6px;font-size:13px}output{float:right;color:#8de9d8}input{width:100%;accent-color:#74dac9;margin:6px 0 0}#graph{width:100%;height:66px;display:block;margin-top:10px}footer{margin-top:14px;flex-wrap:wrap}.tag,.nav{position:absolute;left:15px;right:15px;display:flex;gap:7px;justify-content:center}.nav{bottom:14px}.nav button{flex:0 1 105px;background:#142231dc}.nav button.on{color:#80e5d2;border-color:#80e5d2}.tag{top:14px;justify-content:space-between;color:#d9e9f1;font-size:12px;pointer-events:none}#hint{line-height:1.5;display:block;margin-top:10px;min-height:36px}#reset{flex:none}#value{color:#ffbf78} @media(max-width:790px){article{grid-template-columns:1fr}main{padding:10px}.tag{top:6px}.nav{bottom:5px}.nav button{font-size:11px;padding:6px}h1{font-size:17px}section{min-height:300px}}
+</style>
+<main><header><h1><b>FORMA</b> &nbsp; / &nbsp; Estudo de deformação</h1><button id="reset">Reiniciar</button></header>
+<article><section><canvas id="view" width="760" height="680"></canvas>
+<div class="tag"><span id="angle"></span><span>CPU &nbsp; · &nbsp; 3D</span></div>
+<div class="nav"><button id="front">Frente</button><button id="oblique">¾</button><button id="side">Perfil</button><button id="check">Quadriculado</button></div></section>
+<aside><h2>Interação</h2><div class="line" id="tools"><button class="on">Girar</button><button>Esfera</button><button>Placa</button></div>
+<small id="hint"></small>
+<label>Avanço do objeto <output id="pval"></output><input id="press" type="range" value="50"></label>
+<h2>Resposta elástica</h2>
+<label>Rigidez <output id="kval"></output><input type="range" id="stiff" min="40" max="320" value="145"></label>
+<label>Amortecimento <output id="dval"></output><input type="range" id="damp" min="2" max="25" value="8"></label>
+<label>Inclinação do tronco <output id="tval"></output><input type="range" id="tilt" min="-90" max="90" value="0"></label>
+<div class="line"><button id="kick">Impulso</button><button id="wave">Oscilar</button><button id="pause">Pausar</button></div>
+<h2>Deslocamento vertical</h2><div class="line"><small><b>Esq. da tela¹</b> &nbsp; <span id="value">Dir.¹</span></small><small id="reading"></small></div><canvas id="graph" width="510" height="132"></canvas>
+<small>¹ Posição na vista frontal, em mm.</small></aside></article>
+<footer><span>Modelo reduzido de molas e contato local · Estudo visual, sem calibração biomecânica.</span><span>Arraste para interagir · Role para ampliar</span></footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),C=$('view'),ctx=C.getContext('2d'),W=C.width,H=C.height,im=ctx.createImageData(W,H),pixels=im.data,depth=new Float32Array(W*H);
+const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+const ref=new Float32Array(raw('@POINTS@')),f=new Uint32Array(raw('@FACES@')),N=ref.length/3;
+const pts=new Float32Array(ref.length),norm=new Float32Array(ref.length),light=new Float32Array(N),mask=new Float32Array(N),U=new Float32Array(N),V=new Float32Array(N);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smo=x=>(x=clamp(x,0,1),x*x*(3-2*x));
+for(let i=0;i<N;i++){
+ const x=ref[3*i],y=-ref[3*i+1],z=ref[3*i+2];
+ mask[i]=smo((y-.082)/.156)*smo((.218-Math.abs(z-.36))/.106)*smo((.268-Math.abs(x))/.082);
+ U[i]=(x+.26*y*Math.tanh(x/.06))*34; V[i]=(z-.27*y)*34;
+}
+let yaw=.12,pitch=.20,zoom=1,tool=0,drag=null,checker=true,wave=false,paused=false,dirty=true,clock=0,prev=0,hold=0,ballX=-.168,ballZ=.36;
+let springs,history;
+function reset(){springs=[{q:0,v:0,h:0,u:0},{q:0,v:0,h:0,u:0}]; history=[];clock=0;hold=0;dirty=true}
+reset();
+function physics(dt){
+ const K=+$('stiff').value,D=+$('damp').value,a=$('tilt').value*Math.PI/180;
+ clock+=dt;
+ for(let i=0;i<2;i++){
+  const p=springs[i],r=springs[1-i],sx=i?.117:-.117;
+  let influence=tool===1?Math.exp(-(((sx-ballX)/.143)**2+((.36-ballZ)/.148)**2)):tool===2?1:0;
+  let force=wave?4.3*Math.sin(13*clock):0;
+  let approach=+$('press').value;
+  let target=tool?Math.max(0,(approach-38)*.00086)*influence:0;
+  p.v+=dt*(-K*p.q-D*p.v+force+3.2*(1-Math.cos(a))+13*(r.q-p.q)+target*90*(.36-ballZ));
+  p.u+=dt*(-K*p.h-D*p.u+3.5*Math.sin(a)-K*target+12*(r.h-p.h));
+  p.q=clamp(p.q+dt*p.v,-.082,.082);p.h=clamp(p.h+dt*p.u,-.095,.065);
+ }
+}
+function camera(){
+ let a=yaw,b=pitch,t=+$('tilt').value*Math.PI/180;
+ let ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),ct=Math.cos(t),st=Math.sin(t),scale=H*1.15*zoom;
+ const m=[ca,-sa*ct,-sa*st,sb*sa,sb*ca*ct+cb*st,sb*ca*st-cb*ct,cb*sa,cb*ca*ct-sb*st,cb*ca*st+sb*ct];
+ return {m,scale};
+}
+function draw(){
+ const {m,scale}=camera(),p=+$('press').value,ballY=.452-.00165*p,plateY=.365-.00158*p;
+ const projection=(x,y,z)=>[W/2+scale*(m[0]*x+m[1]*y+m[2]*z),H/2+scale*(m[3]*x+m[4]*y+m[5]*z),m[6]*x+m[7]*y+m[8]*z];
+ pixels.fill(0);depth.fill(-1e4);norm.fill(0);
+ for(let i=0,j=0;i<N;i++,j+=3){
+  let x=ref[j],y=-ref[j+1],z=ref[j+2],w=mask[i],s=springs[x>0?1:0];
+  z+=w*s.q;y+=w*s.h;
+  if(tool===1&&w>0){
+   let dx=x-ballX,dz=z-ballZ,inside=.085**2-dx*dx-dz*dz;
+   if(inside>0)y=Math.min(y,ballY-Math.sqrt(inside));
+  }
+  if(tool===2&&w>0&&y>plateY){let e=y-plateY;x+=Math.sign(x)*e*.18;z+=e*(z-.36)*2;y=plateY}
+  y-=.082;z-=.348;
+  pts[j]=W/2+scale*(m[0]*x+m[1]*y+m[2]*z);pts[j+1]=H/2+scale*(m[3]*x+m[4]*y+m[5]*z);pts[j+2]=scale*(m[6]*x+m[7]*y+m[8]*z);
+ }
+ for(let k=0;k<f.length;k+=3){
+  let i=3*f[k],j=3*f[k+1],l=3*f[k+2],a=pts[j]-pts[i],b=pts[j+1]-pts[i+1],c=pts[j+2]-pts[i+2],d=pts[l]-pts[i],e=pts[l+1]-pts[i+1],g=pts[l+2]-pts[i+2];
+  let x=c*e-b*g,y=a*g-c*d,z=b*d-a*e;
+  for(let t=k;t<k+3;t++){let h=3*f[t];norm[h]+=x;norm[h+1]+=y;norm[h+2]+=z}
+ }
+ for(let i=0;i<N;i++){
+  let j=3*i,x=norm[j],y=norm[j+1],z=norm[j+2],l=1/Math.max(.0001,Math.sqrt(x*x+y*y+z*z));
+  x*=l;y*=l;z*=l;
+  light[i]=.31+.58*Math.max(0,-.46*x-.64*y+.61*z)+.24*Math.max(0,.84*x-.42*y-.12*z)+.13*Math.pow(Math.max(0,-.22*x-.36*y+.9*z),15);
+ }
+ for(let k=0;k<f.length;k+=3){
+  let i=f[k],j=f[k+1],l=f[k+2],a=3*i,b=3*j,c=3*l;
+  let x=pts[a],y=pts[a+1],dx=pts[b]-x,dy=pts[b+1]-y,ex=pts[c]-x,ey=pts[c+1]-y,det=dx*ey-dy*ex;
+  if(det>-.0001)continue;
+  let low=Math.max(0,Math.ceil(Math.min(x,pts[b],pts[c]))),high=Math.min(W-1,Math.max(x,pts[b],pts[c])),bot=Math.min(H-1,Math.max(y,pts[b+1],pts[c+1]));
+  for(let r=Math.max(0,Math.ceil(Math.min(y,pts[b+1],pts[c+1])));r<=bot;r++)for(let s=low;s<=high;s++){
+   let u=((s-x)*ey-(r-y)*ex)/det,v=((r-y)*dx-(s-x)*dy)/det,w=1-u-v;
+   if(u<-.00001||v<-.00001||w<-.00001)continue;
+   let h=r*W+s,z=w*pts[a+2]+u*pts[b+2]+v*pts[c+2];
+   if(depth[h]>=z)continue;depth[h]=z;
+   let shade=w*light[i]+u*light[j]+v*light[l];
+   if(checker&&((Math.floor(w*U[i]+u*U[j]+v*U[l])+Math.floor(w*V[i]+u*V[j]+v*V[l]))&1))shade*=.73;
+   h*=4;pixels[h]=shade*237;pixels[h+1]=shade*244;pixels[h+2]=shade*249;pixels[h+3]=255;
+  }
+ }
+ if(tool===1){
+  const [x,y,z]=projection(ballX,ballY-.082,ballZ-.348),R=scale*.085;
+  for(let r=Math.max(0,Math.ceil(y-R));r<=Math.min(H-1,y+R);r++)for(let s=Math.max(0,Math.ceil(x-R));s<=Math.min(W-1,x+R);s++){
+   let a=(s-x)/R,b=(r-y)/R,c=1-a*a-b*b;if(c<0)continue;c=Math.sqrt(c);
+   let h=r*W+s;if(depth[h]>scale*z+c*R)continue;
+   let t=.49+.55*Math.max(0,-a*.46-b*.61+c*.63);h*=4;
+   pixels[h]=255*t;pixels[h+1]=163*t;pixels[h+2]=66*t;pixels[h+3]=255;
+  }
+ }
+ ctx.putImageData(im,0,0);
+ if(tool===2){
+  ctx.beginPath();for(const [a,b] of [[-.26,-.175],[.26,-.175],[.26,.195],[-.26,.195]]){const q=projection(a,plateY-.082,b);ctx.lineTo(q[0],q[1])}
+  ctx.closePath();ctx.fillStyle='#56e6cb33';ctx.fill();ctx.strokeStyle='#9afbe8';ctx.lineWidth=1.6;ctx.stroke();
+ }
+ $('angle').textContent='Órbita  '+Math.round(yaw*180/Math.PI)%360+'°';
+}
+function graph(){
+ let g=$('graph').getContext('2d');g.clearRect(0,0,510,132);
+ g.strokeStyle='#394b60';g.lineWidth=2;g.beginPath();g.moveTo(0,66);g.lineTo(510,66);g.stroke();
+ for(let i=0;i<2;i++){g.strokeStyle=i?'#ffbf78':'#70e1ce';g.lineWidth=3;g.beginPath();history.forEach((pair,k)=>g.lineTo(510-(history.length-1-k)*3,66-pair[i]*740));g.stroke()}
+ $('reading').textContent=springs.map(p=>(1000*p.q).toFixed(1)).join(' / ');
+}
+function sync(){
+ dirty=true;$('press').disabled=!tool;
+ $('pval').textContent=tool?$('press').value+'%':'—';$('kval').textContent=$('stiff').value;$('dval').textContent=$('damp').value;$('tval').textContent=$('tilt').value+'°';
+ $('wave').classList.toggle('on',wave);$('check').classList.toggle('on',checker);$('pause').textContent=paused?'Continuar':'Pausar';
+ $('hint').textContent=['Arraste o modelo para girar. Experimente um impulso e veja o retorno.','Arraste a esfera sobre o modelo. Ajuste o controle para avançar ou recuar.','Arraste horizontalmente para mover a placa. Use o perfil para observar o contato.'][tool];
+ [...$('tools').children].forEach((b,i)=>b.classList.toggle('on',i===tool));
+}
+[...$('tools').children].forEach((b,i)=>b.onclick=()=>{tool=i;if(i===1){yaw=.27;pitch=.08}if(i===2){yaw=.97;pitch=.08}sync()});
+document.querySelectorAll('input').forEach(el=>el.oninput=sync);
+$('reset').onclick=()=>{reset();yaw=.12;pitch=.20;zoom=1;checker=true;tool=0;paused=wave=false;ballX=-.168;ballZ=.36;document.querySelectorAll('input').forEach(el=>el.value=el.defaultValue);sync();graph()};
+$('kick').onclick=()=>{springs[0].v=.86;springs[1].v=.63;paused=false;sync()};
+$('wave').onclick=()=>{wave=!wave;paused=false;sync()};
+$('pause').onclick=()=>{paused=!paused;sync()};
+$('check').onclick=()=>{checker=!checker;sync()};
+for(let [id,a] of [['front',0],['oblique',.7854],['side',Math.PI/2]])$(id).onclick=()=>{yaw=a;pitch=0;sync()};
+C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+C.onpointerup=C.onpointercancel=C.onlostpointercapture=()=>drag=null;
+C.onpointermove=e=>{if(!drag)return;const dx=(e.clientX-drag[0])/C.clientWidth,dy=(e.clientY-drag[1])/C.clientHeight;drag=[e.clientX,e.clientY];
+ if(!tool||e.shiftKey){yaw+=dx*5;pitch=clamp(pitch+dy*4,-1.55,1.55)}
+ else if(tool===1){ballX=clamp(ballX+dx/zoom,-.32,.32);ballZ=clamp(ballZ-dy/zoom,.22,.49)}
+ else $('press').value=+$('press').value+dx*320;sync()};
+C.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.6,1.8);dirty=true};
+let lastGraph=0;
+function frame(ms){
+ const dt=Math.min(.06,(ms-prev)/1000);prev=ms;
+ if(!paused){
+  hold+=dt;let old=springs.map(p=>[p.q,p.h]);
+  while(hold>=1/120){physics(1/120);hold-=1/120}
+  if(wave||springs.some((p,i)=>Math.abs(p.q-old[i][0])+Math.abs(p.h-old[i][1])>.000008))dirty=true;
+  if(ms-lastGraph>=33){lastGraph=ms;history.push(springs.map(p=>p.q));if(history.length>170)history.shift();graph()}
+ }
+ if(dirty){draw();dirty=false}requestAnimationFrame(frame);
+}
+sync();requestAnimationFrame(frame);
+</script></html>

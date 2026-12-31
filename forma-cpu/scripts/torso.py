@@ -9,9 +9,9 @@ DEFAULT=dict(sections=[[0,.176,.118,.012],[.055,.183,.123,.012],
  [.14,.158,.111,.008],[.21,.133,.096,.006],[.27,.137,.101,.003],
  [.345,.159,.115,0],[.425,.174,.123,0],[.501,.18,.112,.005],
  [.555,.205,.101,.009],[.588,.199,.091,.012],[.611,.162,.079,.018],
- [.641,.082,.064,.021],[.663,.058,.058,.018],[.736,.055,.054,.008]],
- projection=.178,center=.45,spacing=.095,width=.101,height=.121,
- drop=.031,spread=.027,around=160,levels=145)
+ [.641,.082,.064,.021],[.663,.058,.058,.018],[.697,.055,.054,.008]],
+ projection=.197,center=.399,spacing=.106,width=.112,height=.143,
+ drop=.046,spread=.028,around=160,levels=145)
 
 def blend(a,b,k):
     return np.minimum(a,b)-np.maximum(k-np.abs(a-b),0)**2/(4*k)
@@ -40,6 +40,13 @@ def field(x,y,z,c,profile):
     # Rounded deltoid caps.
     shoulder=(np.sqrt(((A-.169)/.046)**2+((y-.008)/.082)**2+((z-.543)/.065)**2)-1)*.057
     body=blend(base,shoulder,.044)
+    # Short, oblique upper-arm sections with a planar end.
+    axis=.41*(A-.195)-.912*(z-.55)
+    across=.912*(A-.195)+.41*(z-.55)
+    taper=.071-.014*np.clip(axis/.20,0,1)
+    arm=np.sqrt(across**2+((y-.008)*.94)**2+np.minimum(axis,0)**2)-taper
+    arm=np.maximum(arm,axis-.197)
+    body=blend(body,arm,.034)
     # Tilt root toward the rib cage above the lower pole.
     d=c['center']-c['drop']
     h=z-d
@@ -49,10 +56,10 @@ def field(x,y,z,c,profile):
     depth=.59*c['projection']
     anchor=.107+c['projection']-depth
     mid=c['spacing']+c['spread']*.39
-    radius=w*(1-.16*np.clip(upper/r,0,1)**2)
+    radius=w*(1-.22*np.clip(upper/r,0,1)**2)
     q=(A-mid+.072*h)/radius
     vertical=h/np.where(h>0,r*1.35,r*.90)
-    sag=(y+anchor-.39*upper**2/r-.165*h)/depth
+    sag=(y+anchor-.44*upper**2/r-.13*h)/depth
     mass=(np.sqrt(q*q+vertical*vertical+sag*sag)-1)*w
     # Broad transition superiorly, tighter under the fold.
     join=.021+.068*np.clip(.45+h/.138,0,1)
@@ -112,7 +119,7 @@ def build(cfg):
         raise ValueError('Increase spacing or reduce width to keep the two lobes distinct')
     step=max(.0049,min(.009, .81/min(cfg['around'],cfg['levels'])))
     origin=np.array([-.32,-.43,-.0237])
-    half=int(np.ceil(.32/step))
+    half=int(np.ceil(.38/step))
     origin[0]=-half*step
     x=np.arange(-half,half+1,dtype=np.float32)[:,None]*step
     y=np.arange(-.43,.235,step,dtype=np.float32)[None,:]

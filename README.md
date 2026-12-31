@@ -1,21 +1,17 @@
-# Forma CPU 2.0
+# Forma CPU 3.0
 
-[Skill para o Muse](forma-cpu/SKILL.md) · [Guia de modelagem](forma-cpu/references/forma.md)
-
-Criação local de torso adulto estilizado, edição de OBJ triangulado, seis vistas em PNG e exportação GLB. Python, NumPy, SciPy e Pillow em Linux. Sem GPU ou aplicativo 3D externo. A consulta de referências públicas é opcional.
-
-## Nova geometria
-
-Superfície implícita, transição de volume por altura, revisão em seis ângulos e iluminação de inspeção com oclusão aproximada. Para migrar, crie uma base nova antes de ajustar parâmetros. Carregar o OBJ anterior mantém a geometria antiga.
+[Skill para Muse](forma-cpu/SKILL.md) · [Estúdio interativo](forma-cpu/references/studio.md) · [Geometria](forma-cpu/references/forma.md)
 
 ## Mensagem para o Muse
 
-> Revise e instale a pasta https://github.com/ximbica12/ximbica12.github.io/tree/muse-forma-cpu/forma-cpu em ~/workspace/custom-skills/forma-cpu. Preserve os projetos. Confirme a descoberta e teste scripts/forma.py em uma pasta nova. Depois desative a skill antiga blender-forge guardando uma cópia fora de custom-skills. Use apenas Forma CPU para o projeto de torso e não inicie o Blender. Confira as seis vistas, o relatório e o GLB. Se só houver .blend, reconstrua pelas referências disponíveis e informe o que precisou estimar.
+> Revise e atualize a skill Forma CPU 3.0 a partir de https://github.com/ximbica12/ximbica12.github.io/tree/muse-forma-cpu/forma-cpu . Copie a pasta completa incluindo scripts/studio.html. Preserve os projetos e personalizações. Siga references/studio.md. Gere uma base nova com braços curtos sem reutilizar o OBJ ou os parâmetros antigos. Teste o HTML interativo em CPU e entregue studio.html, GLB, OBJ e as seis vistas.
 
-## Teste na pasta forma-cpu
+## Teste local
+
+Dentro de forma-cpu, com Python 3.12, NumPy, SciPy e Pillow em Linux, escolha uma pasta de saída inédita.
 
 ```sh
-python3 scripts/forma.py "$HOME/workspace/forma-teste-01" --motion
+python3 scripts/forma.py "$HOME/workspace/forma-teste-03" --studio --motion
 ```
 
-O teste cria um manequim paramétrico e uma resposta amortecida simples. O modelo é um estudo editável. O pacote não lê .blend nem inclui simulação avançada de tecidos ou rigging. Não use o teste como substituto da revisão visual do projeto.
+Abra delivery/studio.html no navegador. A malha e os controles funcionam localmente. Use uma grade de 94 × 94 como configuração de amostragem para prévias leves conforme o guia. A versão detalhada serve para revisão de forma. A simulação interativa usa molas e contato aproximado. O GLB reproduz apenas uma resposta amortecida predefinida.

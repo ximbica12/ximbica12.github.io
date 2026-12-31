@@ -1,0 +1,22 @@
+# Experimento de deformação
+
+Crie uma saída nova com o perfil atual. Para revisar mais rapidamente no navegador, reduza a densidade da grade em uma segunda execução. Mantenha idênticos os parâmetros de forma nas duas versões.
+
+```sh
+D="$HOME/workspace/forma-ensaio"
+mkdir "$D" || exit 1
+printf '%s\n' '{"around":94,"levels":94}' > "$D/leve.json"
+python3 scripts/forma.py "$D/interativo" --config "$D/leve.json" --studio --motion
+python3 scripts/forma.py "$D/detalhado" --size 512 --motion
+```
+
+Abra interativo/delivery/studio.html localmente em navegador com JavaScript. A página contém a geometria, usa Canvas 2D com rasterização em software e não precisa de servidor nem de arquivos remotos. Não abra scripts/studio.html diretamente, pois é o molde sem a malha.
+
+- Gire a câmera arrastando o fundo. Use a roda para aproximar. Com uma ferramenta ativa, Shift e arraste para girar.
+- Escolha Esfera, arraste sobre a parte frontal e altere Avanço. Experimente Placa e confira a compressão em Perfil. O quadriculado segue os pontos do modelo. Desative-o para revisar o contorno.
+- Em Girar, use Impulso para um retorno livre ou Oscilar para excitação periódica. Varie rigidez, amortecimento e inclinação separadamente. Pause, compare os dois traços e reinicie antes de outro ensaio.
+- Avalie se as regiões de apoio permanecem estáveis e se a superfície retorna após o contato. Inspecione o contorno em três quartos. Descarte testes com recortes, dobras invertidas ou travamento visível. O botão Reiniciar deve devolver os traços a zero.
+
+O estudo usa dois osciladores acoplados com integração em passos de 1/120 s, deslocamento limitado, pesos espaciais e correção local contra superfícies de contato. A placa é uma sobreposição visual. O gráfico mostra deslocamentos calculados dos controles na vertical local. Não mede forças e não garante volume constante ou ausência de interpenetração. O modelo não é um solver de elementos finitos. O mapeamento foi ajustado à base padrão e precisa de revisão se a escala ou posição do torso mudar.
+
+A interação existe apenas no HTML. O GLB detalhado inclui uma curva curta de amortecimento quando --motion é usado. Ele não incorpora os controles nem regrava o ensaio feito pelo usuário. Confira os artefatos separadamente.
