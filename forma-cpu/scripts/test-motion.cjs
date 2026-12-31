@@ -36,3 +36,19 @@ function drive(hz){
 const d=drive(120),e=drive(240)
 assert(Math.abs(d.delay_ms-e.delay_ms)<10)
 console.log(JSON.stringify([a,b,c,d,e],null,2))
+function paired(spread){
+ const base={phase:0,z:0,v:0},s=[0,1].map(()=>({q:0,v:.8,u:0,h:0}))
+ let diff=0,peak=0,lag=0,t1=0,t2=0
+ for(let i=0;i<480;i++){
+  advance(1/120,s,base,{K:145,D:8,a:0,tool:0,wave:false,ballZ:.36,ballX:0,approach:0,spread})
+  diff=Math.max(diff,Math.abs(s[0].q-s[1].q))
+  if(s[0].q>peak){peak=s[0].q;t1=i}
+  if(s[0].lag>lag){lag=s[0].lag;t2=i}
+ }
+ assert(t2>t1 && t2-t1<24)
+ assert(s.every(p=>Math.abs(p.lag)<.001))
+ return {spread,difference_mm:diff*1000,lag_ms:(t2-t1)*1000/120}
+}
+const same=paired(0),offset=paired(.03)
+assert(same.difference_mm<1e-6 && offset.difference_mm>0)
+console.log({same,offset})

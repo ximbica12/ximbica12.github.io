@@ -3,9 +3,13 @@ name: forma-cpu
 description: Use no Muse para criação e revisão de torso adulto estilizado, modelagem paramétrica 3D, edição local de OBJ, comparação de vistas, controle de malha e exportação GLB estática ou com movimento amortecido em CPU.
 ---
 
-# Forma CPU 3.1
+# Forma CPU 3.2
 
 Execute o fluxo no Linux com Python 3.12, NumPy, SciPy e Pillow. Não inicie programas de criação 3D externos. Preserve projetos anteriores. Trabalhe em pastas novas, uma versão por tentativa. Use apenas o escopo autorizado do projeto. Não envie arquivos pessoais a serviços externos.
+
+## Referências e assets
+
+Leia [biblioteca técnica](references/assets.md) quando o pedido envolver anatomia, rig, tecido, variação de frequência ou movimento secundário. Use o pacote local se disponível. Download e instalação do motor de tecido são opcionais. Compare uma alteração por vez, registre resultado, licença e limitação. Nenhum modelo externo é obrigatório para criar o próprio torso.
 
 ## Aprendizado por experimentos
 
