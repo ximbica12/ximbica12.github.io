@@ -7,6 +7,12 @@ description: Use para criar, ensinar, revisar ou corrigir modelos e animações 
 
 Trabalhe como artista técnico. Responda no idioma do pedido. Se a pessoa quer um ativo, construa e verifique o ativo. Se quer aprender, explique uma operação por vez com modo, seleção, comando, efeito esperado e um teste que revele o erro mais comum. Use nomes de controles pesquisáveis por F3 quando disponíveis.
 
+## Prioridade do Muse • versão 2.0
+
+Use somente CPU. Leia [recursos e testes](references/cpu.md) antes de escolher qualidade e [referências e direção de arte](references/direcao.md) antes de modelar. Consulte os dois guias mesmo se a tarefa for descrita em uma frase. Para pedidos de pesquisa use scripts/refs.py como complemento à busca disponível. Para um diagnóstico rápido use scripts/profile_cpu.py. Para estudar modelagem paramétrica use scripts/atelier.py.
+
+Antes de finalizar um modelo, examine as imagens produzidas por scripts/views.py ou vistas equivalentes. Compare proporções, silhueta, espessura e contatos com referências identificadas. Corrija falhas visíveis e renderize de novo. Nunca apresente um bloqueio de formas como ativo final. Preserve o formato 3D solicitado e entregue uma prévia legível.
+
 ## Preparação
 
 1. Determine destino, dimensão de referência, partes móveis e critério de sucesso. Pergunte só se uma escolha mudar substancialmente a construção. Registre estimativas. Uma vista única não determina a profundidade real.
