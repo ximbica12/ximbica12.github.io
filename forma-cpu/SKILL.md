@@ -3,7 +3,11 @@ name: forma-cpu
 description: Use no Muse para criação e revisão de torso adulto estilizado, modelagem paramétrica 3D, edição local de OBJ, comparação de vistas, controle de malha e exportação GLB estática ou com movimento amortecido em CPU.
 ---
 
-# Forma CPU 3.2
+# Forma CPU 4.0
+
+## Verifique o corpo que aparece na entrega
+
+Para o estúdio, copie também assets/booboink.glb e assets/Booboink-MIT.txt. Abra o HTML gerado. Confira qual botão está ativo e inspecione frente, perfil e três quartos. O recorte Booboink é fixo. As mudanças em design.json ou no pincel afetam apenas Torso 360°. Quando o pedido mudar a silhueta, registre quais parâmetros mudaram e compare a prévia final com a anterior usando a mesma câmera e escala. Rejeite uma entrega em que só mudaram iluminação, cor ou movimento. Identifique a fonte de cada malha, o que foi aplicado e o que ficou como referência.
 
 Execute o fluxo no Linux com Python 3.12, NumPy, SciPy e Pillow. Não inicie programas de criação 3D externos. Preserve projetos anteriores. Trabalhe em pastas novas, uma versão por tentativa. Use apenas o escopo autorizado do projeto. Não envie arquivos pessoais a serviços externos.
 

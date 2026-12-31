@@ -5,13 +5,13 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 # height, half-width, sagittal radius, sagittal offset
-DEFAULT=dict(sections=[[0,.176,.118,.012],[.055,.183,.123,.012],
- [.14,.158,.111,.008],[.21,.133,.096,.006],[.27,.137,.101,.003],
- [.345,.159,.115,0],[.425,.174,.123,0],[.501,.18,.112,.005],
+DEFAULT=dict(sections=[[0,.209,.132,.012],[.055,.207,.131,.012],
+ [.14,.154,.108,.008],[.21,.112,.087,.006],[.27,.12,.094,.003],
+ [.345,.146,.109,0],[.425,.161,.114,0],[.501,.18,.112,.005],
  [.555,.205,.101,.009],[.588,.199,.091,.012],[.611,.162,.079,.018],
- [.641,.082,.064,.021],[.663,.058,.058,.018],[.697,.055,.054,.008]],
- projection=.197,center=.399,spacing=.106,width=.112,height=.143,
- drop=.046,spread=.028,around=160,levels=145)
+ [.641,.082,.064,.021],[.663,.051,.052,.018],[.697,.048,.049,.008]],
+ projection=.231,center=.413,spacing=.114,width=.121,height=.147,
+ drop=.055,spread=.028,around=160,levels=145)
 
 def blend(a,b,k):
     return np.minimum(a,b)-np.maximum(k-np.abs(a-b),0)**2/(4*k)
@@ -41,11 +41,11 @@ def field(x,y,z,c,profile):
     shoulder=(np.sqrt(((A-.169)/.046)**2+((y-.008)/.082)**2+((z-.543)/.065)**2)-1)*.057
     body=blend(base,shoulder,.044)
     # Short, oblique upper-arm sections with a planar end.
-    axis=.41*(A-.195)-.912*(z-.55)
-    across=.912*(A-.195)+.41*(z-.55)
+    axis=.55*(A-.195)-.835*(z-.55)
+    across=.835*(A-.195)+.55*(z-.55)
     taper=.071-.014*np.clip(axis/.20,0,1)
     arm=np.sqrt(across**2+((y-.008)*.94)**2+np.minimum(axis,0)**2)-taper
-    arm=np.maximum(arm,axis-.197)
+    arm=np.maximum(arm,axis-.14)
     body=blend(body,arm,.034)
     # Tilt root toward the rib cage above the lower pole.
     d=c['center']-c['drop']
@@ -62,7 +62,7 @@ def field(x,y,z,c,profile):
     sag=(y+anchor-.44*upper**2/r-.13*h)/depth
     mass=(np.sqrt(q*q+vertical*vertical+sag*sag)-1)*w
     # Broad transition superiorly, tighter under the fold.
-    join=.021+.068*np.clip(.45+h/.138,0,1)
+    join=.040+.052*np.clip(.45+h/.138,0,1)
     out=blend(body,mass,join)
     return np.maximum(out,np.maximum(profile.x[0]-z,z-profile.x[-1]))
 

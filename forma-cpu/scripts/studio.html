@@ -1,13 +1,14 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forma • Estudo de deformação</title>
+<title>Forma • 4.0 · Estudo de deformação</title>
 <style>
 *{box-sizing:border-box}body{background:#10161d;color:#eff3f6;margin:0;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1150px;margin:auto;padding:20px}header,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:21px;margin:0}header{margin-bottom:18px}small,footer{color:#acbdcd;font-size:12px}b{color:#70e1ce}article{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:16px}section,aside{border:1px solid #344350;border-radius:18px;overflow:hidden;background:#19222d}section{position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 12%,#53657a,#273748 65%,#1a2634)}#view{display:block;width:100%;touch-action:none;cursor:grab}aside{padding:18px}button{font:inherit;font-size:13px;cursor:pointer;background:#263545;color:#eef4ff;padding:9px 8px;border:1px solid #3c5061;border-radius:9px;flex:1}button:hover{border-color:#76dfd3}button.on{background:#70e1ce;color:#0f2b2e;border-color:transparent}h2{font-size:12px;color:#94aaba;text-transform:uppercase;letter-spacing:1.6px;margin:18px 0 10px}h2:first-child{margin-top:0}label{display:block;margin:13px 0 6px;font-size:13px}output{float:right;color:#8de9d8}input{width:100%;accent-color:#74dac9;margin:6px 0 0}#graph{width:100%;height:66px;display:block;margin-top:10px}footer{margin-top:14px;flex-wrap:wrap}.tag,.nav{position:absolute;left:15px;right:15px;display:flex;gap:7px;justify-content:center}.nav{bottom:14px}.nav button{flex:0 1 105px;background:#142231dc}.nav button.on{color:#80e5d2;border-color:#80e5d2}.tag{top:14px;justify-content:space-between;color:#d9e9f1;font-size:12px;pointer-events:none}#hint{line-height:1.5;display:block;margin-top:10px;min-height:36px}#reset{flex:none}#value{color:#ffbf78} @media(max-width:790px){article{grid-template-columns:1fr}main{padding:10px}.tag{top:6px}.nav{bottom:5px}.nav button{font-size:11px;padding:6px}h1{font-size:17px}section{min-height:300px}}
+#models{margin:0 0 8px}#models button{font-weight:600}#modelinfo{display:block;min-height:34px;margin-bottom:14px}details{font-size:12px;color:#aabccf;margin:12px 0}pre{white-space:pre-wrap}summary{cursor:pointer}section{min-height:0}aside{padding:14px}h2{margin:12px 0 8px}label{margin:8px 0 4px}#graph{height:50px}
 </style>
-<main><header><h1><b>FORMA</b> &nbsp; / &nbsp; Estudo de deformação</h1><button id="reset">Reiniciar</button></header>
+<main><header><h1><b>FORMA</b> &nbsp; / &nbsp; 4.0 · Estudo de deformação</h1><button id="reset">Reiniciar</button></header>
 <article><section><canvas id="view" width="760" height="680"></canvas>
 <div class="tag"><span id="angle"></span><span>CPU &nbsp; · &nbsp; 3D</span></div>
 <div class="nav"><button id="front">Frente</button><button id="oblique">¾</button><button id="side">Perfil</button><button id="check">Quadriculado</button></div></section>
-<aside><h2>Interação</h2><div class="line" id="tools"><button class="on">Girar</button><button>Esfera</button><button>Placa</button></div>
+<aside><h2>Modelo 3D</h2><div class="line" id="models"><button id="rig">Booboink</button><button id="full">Torso 360°</button></div><small id="modelinfo"></small><h2>Interação</h2><div class="line" id="tools"><button class="on">Girar</button><button>Esfera</button><button>Placa</button></div>
 <small id="hint"></small>
 <label>Avanço do objeto <output id="pval"></output><input id="press" type="range" value="50"></label>
 <h2>Resposta elástica</h2>
@@ -19,18 +20,26 @@
 <div class="line"><button id="kick">Impulso</button><button id="wave">Oscilar</button><button id="pause">Pausar</button></div>
 <h2>Deslocamento vertical</h2><div class="line"><small><b>Esq. da tela¹</b> &nbsp; <span id="value">Dir.¹</span></small><small id="reading"></small></div><canvas id="graph" width="510" height="132"></canvas>
 <small>¹ Movimento relativo ao tórax, em mm. <span style="color:#caa4ff">Roxo · tórax</span></small></aside></article>
-<footer><span>Modelo reduzido de molas e contato local · Estudo visual, sem calibração biomecânica.</span><span>Arraste para interagir · Role para ampliar</span></footer></main>
+<footer><span>Modelo reduzido de molas e contato local · Estudo visual, sem calibração biomecânica.</span><span>Arraste para interagir · Role para ampliar</span></footer><details><summary>Modelo de SlimeCodex · créditos e licença MIT</summary><p>Booboink · adaptação de escala, materiais e movimento por pesos. github.com/SlimeCodex/Booboink</p><pre>@CREDITS@</pre></details></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),C=$('view'),ctx=C.getContext('2d'),W=C.width,H=C.height,im=ctx.createImageData(W,H),pixels=im.data,depth=new Float32Array(W*H);
 const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-const ref=new Float32Array(raw('@POINTS@')),f=new Uint32Array(raw('@FACES@')),N=ref.length/3;
-const pts=new Float32Array(ref.length),norm=new Float32Array(ref.length),light=new Float32Array(N),mask=new Float32Array(N),U=new Float32Array(N),V=new Float32Array(N);
+const anatomy=new Float32Array(raw('@POINTS@')),anatomyF=new Uint32Array(raw('@FACES@'));
+const rigBody=new Float32Array(raw('@RIG@')),rigF=new Uint32Array(raw('@TRI@')),weights=new Float32Array(raw('@WEIGHTS@')),fabric=new Uint8Array(raw('@MAT@'));
+let ref,f,N,pts,norm,light,mask,U,V,usingRig;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smo=x=>(x=clamp(x,0,1),x*x*(3-2*x));
-for(let i=0;i<N;i++){
- const x=ref[3*i],y=-ref[3*i+1],z=ref[3*i+2];
- mask[i]=smo((y-.082)/.156)*smo((.218-Math.abs(z-.36))/.106)*smo((.268-Math.abs(x))/.082);
- U[i]=(x+.26*y*Math.tanh(x/.06))*34; V[i]=(z-.27*y)*34;
+function selectRig(flag){
+ usingRig=flag;ref=flag?rigBody:anatomy;f=flag?rigF:anatomyF;N=ref.length/3;
+ pts=new Float32Array(ref.length);norm=new Float32Array(ref.length);light=new Float32Array(N);mask=new Float32Array(N);U=new Float32Array(N);V=new Float32Array(N);
+ for(let i=0;i<N;i++){
+  const x=ref[3*i],y=-ref[3*i+1],z=ref[3*i+2];
+  mask[i]=flag?weights[i*4]+weights[i*4+1]+weights[i*4+2]+weights[i*4+3]:smo((y-.07)/.17)*smo((.22-Math.abs(z-.36))/.10)*smo((.268-Math.abs(x))/.082);
+  U[i]=(x+.26*y*Math.tanh(x/.06))*34;V[i]=(z-.27*y)*34;
+ }
+ $('rig').classList.toggle('on',flag);$('full').classList.toggle('on',!flag);
+ $('modelinfo').textContent=flag?'Recorte frontal com cinco peças · SlimeCodex':'Malha fechada · ombros, costas e quadris';
+ $('reset').click();
 }
 let yaw=.12,pitch=.20,zoom=1,tool=0,drag=null,checker=true,wave=false,paused=false,dirty=true,clock=0,prev=0,hold=0,ballX=-.168,ballZ=.36;
 let springs,history,base;
@@ -53,7 +62,13 @@ function draw(){
  pixels.fill(0);depth.fill(-1e4);norm.fill(0);
  for(let i=0,j=0;i<N;i++,j+=3){
   let x=ref[j],y=-ref[j+1],z=ref[j+2],w=mask[i],s=springs[x>0?1:0];
-  z+=base.z+w*(s.q+lag*w*((s.lag??s.q)-s.q));y+=w*s.h;
+  if(usingRig){
+   z+=base.z;
+   for(let side=0;side<2;side++){
+    let j0=4*i+2*side,tip=weights[j0+1],amount=weights[j0]+tip,p=springs[side];
+    z+=amount*p.q+lag*tip*((p.lag??p.q)-p.q);y+=amount*p.h;
+   }
+  }else{z+=base.z+w*(s.q+lag*w*((s.lag??s.q)-s.q));y+=w*s.h;}
   if(tool===1&&w>0){
    let dx=x-ballX,dz=z-ballZ,inside=.085**2-dx*dx-dz*dz;
    if(inside>0)y=Math.min(y,ballY-Math.sqrt(inside));
@@ -75,7 +90,7 @@ function draw(){
  for(let k=0;k<f.length;k+=3){
   let i=f[k],j=f[k+1],l=f[k+2],a=3*i,b=3*j,c=3*l;
   let x=pts[a],y=pts[a+1],dx=pts[b]-x,dy=pts[b+1]-y,ex=pts[c]-x,ey=pts[c+1]-y,det=dx*ey-dy*ex;
-  if(det>-.0001)continue;
+  if(Math.abs(det)<.0001 || (det>0&&(!usingRig||!fabric[i])))continue;
   let low=Math.max(0,Math.ceil(Math.min(x,pts[b],pts[c]))),high=Math.min(W-1,Math.max(x,pts[b],pts[c])),bot=Math.min(H-1,Math.max(y,pts[b+1],pts[c+1]));
   for(let r=Math.max(0,Math.ceil(Math.min(y,pts[b+1],pts[c+1])));r<=bot;r++)for(let s=low;s<=high;s++){
    let u=((s-x)*ey-(r-y)*ex)/det,v=((r-y)*dx-(s-x)*dy)/det,w=1-u-v;
@@ -84,7 +99,14 @@ function draw(){
    if(depth[h]>=z)continue;depth[h]=z;
    let shade=w*light[i]+u*light[j]+v*light[l];
    if(checker&&((Math.floor(w*U[i]+u*U[j]+v*U[l])+Math.floor(w*V[i]+u*V[j]+v*V[l]))&1))shade*=.73;
-   h*=4;pixels[h]=shade*237;pixels[h+1]=shade*244;pixels[h+2]=shade*249;pixels[h+3]=255;
+   h*=4;
+   if(usingRig&&!checker){
+    const kind=fabric[i]; if(det>0)shade=Math.max(.43,shade);
+    pixels[h]=shade*(kind===0?255:kind===1?38:255);
+    pixels[h+1]=shade*(kind===0?194:kind===1?186:187);
+    pixels[h+2]=shade*(kind===0?163:kind===1?177:89);
+   }else{pixels[h]=shade*237;pixels[h+1]=shade*244;pixels[h+2]=shade*249}
+   pixels[h+3]=255;
   }
  }
  if(tool===1){
@@ -119,7 +141,7 @@ function sync(){
 }
 [...$('tools').children].forEach((b,i)=>b.onclick=()=>{tool=i;if(i===1){yaw=.27;pitch=.08}if(i===2){yaw=.97;pitch=.08}sync()});
 document.querySelectorAll('input').forEach(el=>el.oninput=sync);
-$('reset').onclick=()=>{reset();yaw=.12;pitch=.20;zoom=1;checker=true;tool=0;paused=wave=false;ballX=-.168;ballZ=.36;document.querySelectorAll('input').forEach(el=>el.value=el.defaultValue);sync();graph()};
+$('reset').onclick=()=>{reset();yaw=usingRig?.28:.48;pitch=.08;zoom=usingRig?1.1:1;checker=false;tool=0;paused=wave=false;ballX=-.168;ballZ=.36;document.querySelectorAll('input').forEach(el=>el.value=el.defaultValue);sync();graph()};
 $('kick').onclick=()=>{springs[0].v=.86;springs[1].v=.63;paused=false;sync()};
 $('wave').onclick=()=>{wave=!wave;paused=false;sync()};
 $('pause').onclick=()=>{paused=!paused;sync()};
@@ -128,7 +150,7 @@ for(let [id,a] of [['front',0],['oblique',.7854],['side',Math.PI/2]])$(id).oncli
 C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
 C.onpointerup=C.onpointercancel=C.onlostpointercapture=()=>drag=null;
 C.onpointermove=e=>{if(!drag)return;const dx=(e.clientX-drag[0])/C.clientWidth,dy=(e.clientY-drag[1])/C.clientHeight;drag=[e.clientX,e.clientY];
- if(!tool||e.shiftKey){yaw+=dx*5;pitch=clamp(pitch+dy*4,-1.55,1.55)}
+ if(!tool||e.shiftKey){yaw=usingRig?clamp(yaw+dx*5,-1.57,1.57):yaw+dx*5;pitch=clamp(pitch+dy*4,usingRig?-.55:-1.55,usingRig?.55:1.55)}
  else if(tool===1){ballX=clamp(ballX+dx/zoom,-.32,.32);ballZ=clamp(ballZ-dy/zoom,.22,.49)}
  else $('press').value=+$('press').value+dx*320;sync()};
 C.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.6,1.8);dirty=true};
@@ -143,5 +165,5 @@ function frame(ms){
  }
  if(dirty){draw();dirty=false}requestAnimationFrame(frame);
 }
-sync();requestAnimationFrame(frame);
+$('rig').onclick=()=>selectRig(true);$('full').onclick=()=>selectRig(false);selectRig(true);requestAnimationFrame(frame);
 </script></html>

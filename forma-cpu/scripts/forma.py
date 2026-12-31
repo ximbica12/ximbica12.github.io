@@ -28,7 +28,8 @@ if a.brush:
     mesh=a.output/'views/edited.obj'
 run('pack',mesh,a.output/'delivery',*(['--motion'] if a.motion else []))
 if a.studio:
-    run('studio',mesh,a.output/'delivery/studio.html')
+    customized=a.brush or (a.config and set(json.loads(a.config.read_text()))-{'levels','around'})
+    run('studio',mesh,a.output/'delivery/studio.html',*(['--full'] if customized else []))
 r=dict(seconds=time.monotonic()-start,peak_child_MiB_Linux=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss/1024)
 (a.output/'performance.json').write_text(json.dumps(r,indent=2))
 print(r)

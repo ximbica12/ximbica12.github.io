@@ -7,7 +7,7 @@ O gerador combina um campo de distâncias aproximadas com uma grade de células 
 Copie source/design.json para a versão de trabalho ou use um JSON parcial. Exemplo de ajuste de volume para uma personagem adulta estilizada.
 
 ```json
-{"projection":0.197,"center":0.399,"spacing":0.106,"width":0.112,"height":0.143,"drop":0.046,"spread":0.028}
+{"projection":0.231,"center":0.413,"spacing":0.114,"width":0.121,"height":0.147,"drop":0.055,"spread":0.028}
 ```
 
 projection controla o avanço para a frente, center a altura de implantação, spacing a distância de cada centro à linha mediana. width e height controlam a extensão da região de influência. drop redistribui o volume para baixo e spread desloca os flancos. São parâmetros de forma e não medidas finais. Altere uma família de parâmetros por vez. Para a primeira iteração pequena use {"around":96,"levels":97}. A grade usa o menor valor entre around e levels como controle conjunto. A célula varia entre 4,9 e 9 mm. O gerador preserva uma distância mínima entre os centros de acordo com spacing + 0,39 × spread ≥ width + 0,001. Se houver erro, reveja a largura e a separação. Para refinar, mantenha as proporções e aumente a amostragem até o limite da grade. Mais polígonos não corrigem uma base mal definida.

@@ -1,5 +1,13 @@
 # Experimento de deformação
 
+## Escolha do corpo
+
+A demonstração 4.0 abre no recorte frontal Booboink. O leitor scripts/rig.py confirma o SHA-256 da cópia MIT, lê as cinco partes, converte os eixos e ajusta a escala. A pele, os dois bojos e os acabamentos usam cores locais. Os quatro pesos de deformação por ponto guiam o movimento de cada lado e o atraso das extremidades. A câmera limita a órbita horizontal a ±90° porque o recorte termina aberto. A física e a pintura são próprias.
+
+Torso 360° seleciona o corpo fechado gerado por scripts/torso.py. O botão troca posições, índices e pesos e reinicia o ensaio. Use este corpo para revisar costas, cintura, quadris e edição de forma. O GLB exportado corresponde a ele. Com parâmetros de forma personalizados ou pincel, forma.py abre o HTML diretamente nessa opção. Alterar apenas levels e around mantém a demonstração inicial. Para abrir manualmente na malha própria, execute `python3 scripts/studio.py source/study.obj novo.html --full` com os caminhos corretos.
+
+## Teste
+
 Crie uma saída nova com o perfil atual. Para revisar mais rapidamente no navegador, reduza a densidade da grade em uma segunda execução. Mantenha idênticos os parâmetros de forma nas duas versões.
 
 ```sh
