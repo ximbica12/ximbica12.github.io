@@ -1,4 +1,5 @@
 """Run only in a clean, background Blender session. Output directory must be new."""
+import os
 import bpy
 import json
 import math
@@ -95,7 +96,8 @@ s.camera = bpy.context.object
 s.camera.data.lens = 58
 aim(s.camera,.6)
 s.render.engine = 'CYCLES'
-s.cycles.samples = 64
+s.cycles.device = 'CPU'
+s.cycles.samples = 8 if os.getenv('FORGE_LIGHT')=='1' else 64
 s.cycles.use_denoising = False
 s.render.resolution_x,s.render.resolution_y,s.render.resolution_percentage = 480,600,100
 s.render.image_settings.file_format = 'PNG'

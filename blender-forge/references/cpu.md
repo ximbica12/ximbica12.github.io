@@ -2,13 +2,13 @@
 
 Use Cycles em CPU. Não exija GPU, CUDA, Eevee, interface gráfica, root ou instalação de pacotes. Verifique a sessão real após mudanças de ambiente. A [Meta](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse) descreve uma VM com saída de rede mediada. Um domínio acessível não prova que outro está liberado. Respeite recusas, cotas e limites. Não altere proxy nem tente contornar políticas.
 
-A partir da pasta da skill, use saídas inéditas em diretório gravável. As consultas externas são opcionais. O comando com --github testa somente o SKILL.md público.
+Selecione BLENDER_BIN como descrito em [execução](muse.md). A partir da pasta da skill, use saídas inéditas em diretório gravável. As consultas externas são opcionais. O comando com --github testa somente o SKILL.md público.
 
 ```sh
 python3 scripts/profile_cpu.py
 python3 scripts/profile_cpu.py --github
-blender -b --factory-startup --python-exit-code 1 -P scripts/atelier.py -- ensaio-cpu
-blender -b -Y ensaio-cpu/porcelain.blend --python-exit-code 1 -P scripts/views.py -- revisao Cup Handle Saucer
+python3 scripts/forge.py atelier ensaio-cpu
+python3 scripts/forge.py views ensaio-cpu/porcelain.blend revisao Cup Handle Saucer
 ```
 
 - Leia affinity e logical_cpu como limites indicativos. Se cpu.max tiver dois números, divida quota por período para estimar CPUs disponíveis. Se memory.max for numérico, desconte memory.current e deixe folga. null indica desconhecido. MemAvailable pode representar o host inteiro. Meça espaço no volume de saída. Com pouca memória rode um processo por vez.

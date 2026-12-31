@@ -95,7 +95,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('query')
     p.add_argument('output')
-    p.add_argument('--source',choices=['both','commons','openverse'],default='both')
+    p.add_argument('--source',choices=['both','commons','openverse'],default='commons')
     p.add_argument('--limit',type=int,choices=range(1,9),default=4)
     p.add_argument('--metadata',action='store_true')
     sys.exit(build(p.parse_args()))

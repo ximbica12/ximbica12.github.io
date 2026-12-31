@@ -1,5 +1,5 @@
 """Render an isolated asset in clay, four angles, in a disposable process."""
-import bpy, math, sys
+import os, bpy, math, sys
 from pathlib import Path
 from mathutils import Vector
 if not bpy.app.background or not bpy.data.filepath:
@@ -22,9 +22,13 @@ if radius<1e-7:
 stage=bpy.data.scenes.new('Review')
 stage.render.engine='CYCLES'
 stage.cycles.device='CPU'
-stage.cycles.samples=6
+light=os.getenv('FORGE_LIGHT')=='1'
+stage.render.film_transparent=True
+stage.render.image_settings.file_format='PNG'
+stage.render.image_settings.color_mode='RGBA'
+stage.cycles.samples=3 if light else 6
 stage.cycles.use_denoising=False
-stage.render.resolution_x=stage.render.resolution_y=360
+stage.render.resolution_x=stage.render.resolution_y=256 if light else 360
 stage.render.resolution_percentage=100
 stage.world=bpy.data.worlds.new('Grey')
 stage.world.color=(.23,.23,.23)

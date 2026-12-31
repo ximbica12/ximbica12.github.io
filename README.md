@@ -1,12 +1,18 @@
-# Blender Forge 2.0 • Muse em CPU
+# Blender Forge 3.0 • Muse em CPU
+
+[Skill](blender-forge/SKILL.md) · [Execução e teste visual](blender-forge/references/muse.md) · [Referências](blender-forge/references/direcao.md)
+
+## Envie ao Muse
+
+> Atualize a Blender Forge para a versão 3.0 usando apenas a pasta https://github.com/ximbica12/ximbica12.github.io/tree/muse-blender-forge/blender-forge da branch muse-blender-forge. Revise a nova versão, preserve personalizações e guarde uma cópia anterior fora da pasta de skills. Confirme a versão descoberta. Use o Blender 4.5 LTS via BLENDER_BIN e siga references/muse.md. Faça o teste da alça em CPU e mostre overlay.png, a versão do Blender e o tempo medido. Se algo falhar, informe o erro e preserve o trabalho existente.
+
+## Por que inspecionar as partes
+
+![Alça ausente destacada em laranja](alca.png)
+
+O teste compara a xícara completa com uma variante sem alça. As dimensões da silhueta continuam iguais e a interseção sobre união chega a 91,4% no teste local. A área laranja revela a peça que falta. O comparador usa Python externo com Pillow e NumPy. O lançador seleciona até quatro threads e reduz o custo das prévias sob pressão de memória. A busca de referências começa pelo Wikimedia Commons. Openverse é opcional.
 
 ![Estudo original de porcelana](porcelana.jpg)
-
-[Skill completa](blender-forge/SKILL.md) · [Pesquisar referências](blender-forge/references/direcao.md) · [Diagnóstico e execução](blender-forge/references/cpu.md)
-
-## Para enviar ao Muse
-
-> Leia https://github.com/ximbica12/ximbica12.github.io/tree/muse-blender-forge/blender-forge na branch muse-blender-forge. Revise os arquivos. Se puder, instale ou atualize a pasta blender-forge completa pelo mecanismo disponível, preservando alterações locais e outras skills. Confirme se consegue encontrá-la. Caso a instalação persistente esteja indisponível, use os guias nesta sessão. Use apenas CPU. Teste profile_cpu.py --github, a CLI refs.py com uma referência pública por fonte e o atelier em resolução de prévia. Mostre o que funcionou, o tempo medido e as quatro vistas de inspeção. Não declare sucesso sem verificar os resultados.
 
 ## O que foi testado
 
