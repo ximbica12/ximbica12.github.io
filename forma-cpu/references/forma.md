@@ -2,7 +2,7 @@
 
 ## Construção editável
 
-O gerador interpola cortes do torso com SciPy PCHIP. Cada linha de sections contém altura, meia largura, raio anteroposterior e deslocamento em Y, em metros. Use alturas crescentes. A linha do esterno, a caixa torácica, o arco costal, a cintura e a pelve guiam a leitura. A malha é contínua e as extremidades são fechadas para inspeção de sólido.
+O gerador combina um campo de distâncias aproximadas com uma grade de células (Surface Nets). Os contornos superior e inferior usam curvaturas distintas e a união com o tórax varia conforme a altura. O perfil base interpola cortes do torso com SciPy PCHIP. Cada linha de sections contém altura, meia largura, raio anteroposterior e deslocamento em Y, em metros. Use alturas crescentes. A linha do esterno, a caixa torácica, o arco costal, a cintura e a pelve guiam a leitura. A malha é contínua e as extremidades são fechadas para inspeção de sólido.
 
 Copie source/design.json para a versão de trabalho ou use um JSON parcial. Exemplo de ajuste de volume para uma personagem adulta estilizada.
 
@@ -10,7 +10,7 @@ Copie source/design.json para a versão de trabalho ou use um JSON parcial. Exem
 {"projection":0.185,"center":0.447,"spacing":0.095,"width":0.098,"height":0.118,"drop":0.034,"spread":0.028}
 ```
 
-projection controla o avanço para a frente, center a altura de implantação, spacing a distância de cada centro à linha mediana. width e height controlam a extensão da região de influência. drop redistribui o volume para baixo e spread desloca os flancos. São parâmetros de forma e não medidas finais. Altere uma família de parâmetros por vez. Para a primeira iteração pequena use {"around":96,"levels":97}. Para refinar, mantenha as proporções e aumente a amostragem. Mais polígonos não corrigem uma base mal definida.
+projection controla o avanço para a frente, center a altura de implantação, spacing a distância de cada centro à linha mediana. width e height controlam a extensão da região de influência. drop redistribui o volume para baixo e spread desloca os flancos. São parâmetros de forma e não medidas finais. Altere uma família de parâmetros por vez. Para a primeira iteração pequena use {"around":96,"levels":97}. A grade usa o menor valor entre around e levels como controle conjunto. A célula varia entre 4,9 e 9 mm. O gerador preserva uma distância mínima entre os centros de acordo com spacing + 0,39 × spread ≥ width + 0,001. Se houver erro, reveja a largura e a separação. Para refinar, mantenha as proporções e aumente a amostragem até o limite da grade. Mais polígonos não corrigem uma base mal definida.
 
 Para um busto de grande volume, confira implantação lateral, separação no esterno, transição superior, projeção e contato inferior com o tronco. No perfil, procure ponta aguda ou dobra que atravessa o abdome. Na frente, observe fusão central ou simetria artificial. Em três quartos confira transição até a axila. Ajuste largura e implantação antes de reduzir volume. Preserve assimetrias aprovadas. A fórmula não resolve contato por si só.
 

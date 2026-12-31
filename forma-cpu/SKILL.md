@@ -3,9 +3,15 @@ name: forma-cpu
 description: Use no Muse para criação e revisão de torso adulto estilizado, modelagem paramétrica 3D, edição local de OBJ, comparação de vistas, controle de malha e exportação GLB estática ou com movimento amortecido em CPU.
 ---
 
-# Forma CPU
+# Forma CPU 2.0
 
 Execute o fluxo no Linux com Python 3.12, NumPy, SciPy e Pillow. Não inicie programas de criação 3D externos. Preserve projetos anteriores. Trabalhe em pastas novas, uma versão por tentativa. Use apenas o escopo autorizado do projeto. Não envie arquivos pessoais a serviços externos.
+
+## Migração para 2.0
+
+Para refazer a forma pontuda da versão 1, execute primeiro a versão atual sem --obj e sem --config em um diretório novo. Importar o OBJ antigo preserva o defeito. Recupere depois apenas os parâmetros relevantes e compare as seis vistas. Preserve a malha antiga como registro. O gerador agora amostra uma superfície implícita no espaço tridimensional. A geometria tem topologia diferente. Não transfira deformações por índice de vértice da versão anterior.
+
+Antes de aprovar, confira em perfil se o contorno muda de direção gradualmente e volta ao tronco por baixo. Em três quartos observe se cada volume manteve uma base independente. Na frente procure depressões, vincos verticais e sombras chapadas. Use os PNGs e a malha para diferenciar defeito geométrico de iluminação. Para links de referência, verifique no navegador autorizado se a mídia está visível. Examine cada imagem ou quadros do vídeo e identifique o que cada fonte mostra sobre forma, movimento ou iluminação. A página de login e o texto do post não comprovam acesso à mídia. Sem acesso à referência, declare o limite da comparação.
 
 ## Antes da primeira versão
 

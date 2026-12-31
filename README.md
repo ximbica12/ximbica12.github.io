@@ -1,8 +1,12 @@
-# Forma CPU 1.0
+# Forma CPU 2.0
 
 [Skill para o Muse](forma-cpu/SKILL.md) · [Guia de modelagem](forma-cpu/references/forma.md)
 
 Criação local de torso adulto estilizado, edição de OBJ triangulado, seis vistas em PNG e exportação GLB. Python, NumPy, SciPy e Pillow em Linux. Sem GPU ou aplicativo 3D externo. A consulta de referências públicas é opcional.
+
+## Nova geometria
+
+Superfície implícita, transição de volume por altura, revisão em seis ângulos e iluminação de inspeção com oclusão aproximada. Para migrar, crie uma base nova antes de ajustar parâmetros. Carregar o OBJ anterior mantém a geometria antiga.
 
 ## Mensagem para o Muse
 

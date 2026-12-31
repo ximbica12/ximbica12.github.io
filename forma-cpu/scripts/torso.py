@@ -10,55 +10,119 @@ DEFAULT=dict(sections=[[0,.176,.118,.012],[.055,.183,.123,.012],
  [.345,.159,.115,0],[.425,.174,.123,0],[.501,.18,.112,.005],
  [.555,.205,.101,.009],[.588,.199,.091,.012],[.611,.162,.079,.018],
  [.641,.082,.064,.021],[.663,.058,.058,.018],[.736,.055,.054,.008]],
- projection=.178,center=.445,spacing=.092,width=.095,height=.114,
+ projection=.178,center=.45,spacing=.095,width=.101,height=.121,
  drop=.031,spread=.027,around=160,levels=145)
 
+def blend(a,b,k):
+    return np.minimum(a,b)-np.maximum(k-np.abs(a-b),0)**2/(4*k)
+
+def field(x,y,z,c,profile):
+    # Approximate signed distances, in metres. The cut planes close both ends.
+    A=np.abs(x)
+    rx,ry,cy=profile(np.clip(z,profile.x[0],profile.x[-1])).T
+
+    def gauss(u): return np.exp(-u*u)
+    front=np.clip(-y/.07,0,1)
+    back=np.clip(y/.07,0,1)
+    bulge=.012*gauss((z-.126)/.077)*gauss(x/.08)
+    bulge-=.005*gauss((z-.144)/.008)*gauss(x/.006)
+    bulge-=.004*gauss((z-.596)/.019)*gauss(x/.024)
+    bulge+=.0045*gauss((z-.588-.08*A)/.010)*gauss((A-.098)/.082)
+    bulge+=.004*gauss((A-.04-.38*(.69-z))/.013)*gauss((z-.654)/.046)
+    bulge+=.004*gauss((A-.051)/.043)*gauss((z-.218)/.082)
+    bulge-=.002*gauss(x/.011)*gauss((z-.205)/.085)
+    bulge+=.005*gauss((A-.112)/.044)*gauss((z-.093-.53*(A-.082))/.021)
+    bulge-=.003*gauss((z-.569-.14*A)/.017)*gauss((A-.106)/.073)
+    bulge+=.006*gauss((A-.124)/.056)*gauss((z-.308)/.048)
+    rear=.009*gauss(x/.02)*gauss((z-.39)/.27)
+    rear-=.007*gauss((A-.087)/.054)*gauss((z-.498)/.083)
+    base=(np.sqrt((x/rx)**2+((y-cy+front*bulge+back*rear)/ry)**2)-1)*.107
+    # Rounded deltoid caps.
+    shoulder=(np.sqrt(((A-.169)/.046)**2+((y-.008)/.082)**2+((z-.543)/.065)**2)-1)*.057
+    body=blend(base,shoulder,.044)
+    # Tilt root toward the rib cage above the lower pole.
+    d=c['center']-c['drop']
+    h=z-d
+    upper=np.maximum(h,0)
+    w=c['width']
+    r=c['height']
+    depth=.59*c['projection']
+    anchor=.107+c['projection']-depth
+    mid=c['spacing']+c['spread']*.39
+    radius=w*(1-.16*np.clip(upper/r,0,1)**2)
+    q=(A-mid+.072*h)/radius
+    vertical=h/np.where(h>0,r*1.35,r*.90)
+    sag=(y+anchor-.39*upper**2/r-.165*h)/depth
+    mass=(np.sqrt(q*q+vertical*vertical+sag*sag)-1)*w
+    # Broad transition superiorly, tighter under the fold.
+    join=.021+.068*np.clip(.45+h/.138,0,1)
+    out=blend(body,mass,join)
+    return np.maximum(out,np.maximum(profile.x[0]-z,z-profile.x[-1]))
+
+def surface(grid,origin,step):
+    # Surface nets: average the zero crossings in each active cell.
+    shape=np.array(grid.shape)
+    offsets=np.array([shape[1]*shape[2],shape[2],1])
+    flat=grid.ravel()
+    active=np.zeros(grid.size,dtype=bool)
+    quads=[]
+    for i in range(3):
+        q=np.argwhere(np.diff(grid<0,axis=i))
+        p=q@offsets
+        a,b=offsets[(i+1)%3],offsets[(i+2)%3]
+        idx=p[:,None]+np.array([0,-a,-a-b,-b])
+        outside=flat[p]>=0
+        idx[outside]=idx[outside,::-1]
+        active[idx]=True
+        quads.append(idx)
+    idx=np.flatnonzero(active)
+    pos=np.column_stack(np.unravel_index(idx,shape))
+    accum=np.zeros((len(idx),3))
+    count=np.zeros(len(idx))
+    for i in range(3):
+        for a,b in [(0,0),(0,1),(1,0),(1,1)]:
+            corner=np.roll([0,a,b],i)
+            p=idx+corner@offsets
+            start,end=flat[p],flat[p+offsets[i]]
+            ok=(start<0)!=(end<0)
+            accum[ok]+=corner
+            accum[ok,i]+=start[ok]/(start[ok]-end[ok])
+            count[ok]+=1
+    v=origin+step*(pos+accum/count[:,None])
+    quads=np.searchsorted(idx,np.vstack(quads))
+    # Relax the quad network before triangulation, avoiding a diagonal bias.
+    u=quads.ravel()
+    adj=np.roll(quads,1,axis=1).ravel()
+    degree=np.bincount(u)
+    for _ in range(4):
+        avg=np.column_stack([np.bincount(u,v[adj,k])/degree for k in range(3)])
+        v+=.46*(avg-v)
+    f=np.vstack((quads[:,[0,1,2]],quads[:,[0,2,3]]))
+    return v,f
+
 def build(cfg):
-    n,m=cfg['around'],cfg['levels']
-    if not (32<=n<=320 and 32<=m<=320):
-        raise ValueError('Use 32 to 320 samples on each axis')
     s=np.asarray(cfg['sections'],float)
-    if s.shape[1]!=4 or np.any(s[:,1:3]<=0):
+    if s.ndim!=2 or s.shape[1]!=4 or np.any(s[:,1:3]<=0):
         raise ValueError('Expected height, half-width, depth radius, offset')
-    z=np.linspace(s[0,0],s[-1,0],m)
-    rx,ry,cy=PchipInterpolator(s[:,0],s[:,1:])(z).T[:,:,None]
-    t=np.arange(n)[None,:]*2*np.pi/n
-    x=rx*np.sin(t)
-    y=cy-ry*np.cos(t)
-    h=np.broadcast_to(z[:,None],x.shape).copy()
-    front=np.maximum(0,np.cos(t))
-    # Shape the sternum, lower ribs, abdomen and a shallow spinal groove.
-    y-=.012*front**6*np.exp(-((h-.126)/.085)**2)
-    y+=.009*np.maximum(0,-np.cos(t))**32
-    y+=.007*front**10*np.exp(-((h-.594)/.02)**2)
-    y-=.005*front**3*np.exp(-((h-.582-.070*abs(x))/.009)**2)
+    profile=PchipInterpolator(s[:,0],s[:,1:])
     for k in ('width','height','spacing','projection'):
         if not .005<cfg[k]<.35:
             raise ValueError(k)
-    # Blend both sides into the same skin, keeping the back fixed.
-    u=(h-cfg['center'])/cfg['height']
-    weights=[]
-    for sign in (-1,1):
-        q=(x-sign*cfg['spacing'])/cfg['width']
-        w=np.exp(-.82*(q*q+u*u)**2.0)*front**.55
-        weights.append(w*((.38)+.62*(1-np.exp(-(x/.035)**2))))
-    total=weights[0]+weights[1]
-    x+=cfg['spread']*np.tanh(x/.036)*np.exp(-((u/.95)**4))*front**.65
-    y-=cfg['projection']*total
-    h-=cfg['drop']*total
-    vertices=np.stack([x,y,h],axis=-1).reshape(-1,3)
-    vertices=np.vstack([vertices,vertices[:n].mean(axis=0),vertices[-n:].mean(axis=0)])
-    faces=[]
-    for j in range(m-1):
-        for i in range(n):
-            a=j*n+i
-            b=j*n+(i+1)%n
-            faces.extend([(a,b,b+n),(a,b+n,a+n)])
-    for i in range(n):
-        k=(i+1)%n
-        faces.append((n*m,k,i))
-        faces.append((n*m+1,(m-1)*n+i,(m-1)*n+k))
-    return vertices,np.asarray(faces)
+    if cfg['spacing']+.39*cfg['spread'] < cfg['width']+.001:
+        raise ValueError('Increase spacing or reduce width to keep the two lobes distinct')
+    step=max(.0049,min(.009, .81/min(cfg['around'],cfg['levels'])))
+    origin=np.array([-.32,-.43,-.0237])
+    half=int(np.ceil(.32/step))
+    origin[0]=-half*step
+    x=np.arange(-half,half+1,dtype=np.float32)[:,None]*step
+    y=np.arange(-.43,.235,step,dtype=np.float32)[None,:]
+    z=np.arange(origin[2],.8,step)
+    grid=np.empty((x.size,y.size,z.size),np.float32)
+    for i,h in enumerate(z):
+        grid[:,:,i]=field(x,y,h,cfg,profile)
+    if not np.isfinite(grid).all() or any((np.take(grid,[0,-1],axis=k)<=0).any() for k in range(3)):
+        raise ValueError('Shape exceeds sampling volume or invalid field')
+    return surface(grid,origin,step)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)

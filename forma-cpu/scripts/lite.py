@@ -49,7 +49,11 @@ def render(v,f,n,angle,size):
     depth=np.full(size*size,-np.inf)
     shade=np.zeros(size*size)
     lighting=unit(-.5*x+.6*z+np.array([0,0,.7]))
-    light=np.maximum(0,n@lighting)*.73+.21
+    key=np.clip((n@lighting+.32)/1.32,0,1)
+    fill=np.clip(n@unit(.82*x+.18*z+[0,0,.33]),0,1)
+    rim=np.clip(n@unit(.48*x-.74*z+[0,0,.53]),0,1)
+    highlight=np.maximum(n@unit(lighting+z),0)**24
+    light=.095+.58*key+.14*fill+.41*rim+.10*highlight
     # Process small groups to bound memory even with large projected triangles.
     tri=points[f]
     lo=np.ceil(tri[:,:,:2].min(axis=1)).astype(int).clip(0,size-1)
@@ -83,8 +87,19 @@ def render(v,f,n,angle,size):
         colors=light[f[ids[good][visible]]]
         weights=np.column_stack((u,t,w))[good][visible]
         shade[pix[visible]]=np.sum(colors*weights,axis=1)
+    # Screen-space crevice shading at three radii, limited to visible pixels.
+    mask=np.isfinite(depth)
+    y0,x0=np.where(mask.reshape(size,size))
+    occ=np.zeros(len(y0))
+    for d in (.008,.023,.052):
+        for theta in np.arange(8)*np.pi/4:
+            i=np.clip(y0+round(d*size*np.sin(theta)),0,size-1)
+            j=np.clip(x0+round(d*size*np.cos(theta)),0,size-1)
+            dz=depth[i*size+j]-depth[mask]
+            occ+=np.clip(dz/(1.6*d)-.14,0,1)*np.clip(1-dz/.21,0,1)
+    shade[mask]*=np.exp(-occ*.063)
     image=np.zeros((size*size,4),np.uint8)
-    image[:,:3]=(shade[:,None]**.65*np.array([236,239,245])).clip(0,255)
+    image[:,:3]=(shade[:,None]**.69*np.array([230,238,247])).clip(0,255)
     image[:,3]=np.isfinite(depth)*255
     return Image.fromarray(image.reshape(size,size,4))
 
@@ -100,7 +115,7 @@ def main():
     if args.brush:
         edit(v,json.loads(args.brush.read_text()))
     lo,hi=v.min(axis=0),v.max(axis=0)
-    scale=np.linalg.norm(hi-lo)*1.06
+    scale=max(hi[2]-lo[2],np.linalg.norm((hi-lo)[:2]))*1.10
     if scale<=0 or not np.isfinite(scale):
         raise ValueError('Invalid size')
     args.output.mkdir(parents=True,exist_ok=False)
