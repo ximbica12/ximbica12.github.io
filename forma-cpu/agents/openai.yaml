@@ -1,0 +1,4 @@
+interface:
+  display_name: "Forma CPU"
+  short_description: "Modele, revise e anime malhas 3D em CPU no Muse"
+  default_prompt: "Use $forma-cpu para construir um torso 3D e revisar as seis vistas."

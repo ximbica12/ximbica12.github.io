@@ -1,0 +1,3 @@
+name: forma-cpu
+title: Forma CPU
+description: Modelagem de torso adulto, edição de malhas OBJ, revisão de silhuetas e exportação GLB por Python em CPU.

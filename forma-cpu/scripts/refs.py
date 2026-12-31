@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import urlencode,urlsplit
 from urllib.request import Request,build_opener,HTTPRedirectHandler
 
-UA='BlenderForge/2.0 (https://github.com/ximbica12/ximbica12.github.io/tree/muse-blender-forge)'
+UA='FormaCPU/1.0 (https://github.com/ximbica12/ximbica12.github.io/tree/muse-forma-cpu)'
 class StopRedirects(HTTPRedirectHandler):
     def redirect_request(self,*args):
         return None
