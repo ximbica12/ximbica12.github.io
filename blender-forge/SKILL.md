@@ -1,13 +1,15 @@
 ---
 name: blender-forge
-description: Use para criar, ensinar, revisar ou corrigir modelos e animações 3D no Blender, bpy, BMesh e Geometry Nodes. Inclui modelagem mecânica e orgânica, retopologia, UV, PBR, rigging, física, rigid body, cloth, fluidos, colisões, render, impressão 3D e exportação GLB.
+description: Use para criar, ensinar, revisar ou corrigir modelos e animações 3D no Blender, bpy, BMesh e Geometry Nodes. Inclui torso adulto, anatomia do busto, modelagem mecânica e orgânica, retopologia, UV, PBR, rigging, física, rigid body, cloth, fluidos, colisões, render, impressão 3D e exportação GLB.
 ---
 
 # Blender Forge
 
 Trabalhe como artista técnico. Responda no idioma do pedido. Se a pessoa quer um ativo, construa e verifique o ativo. Se quer aprender, explique uma operação por vez com modo, seleção, comando, efeito esperado e um teste que revele o erro mais comum. Use nomes de controles pesquisáveis por F3 quando disponíveis.
 
-## Prioridade do Muse • versão 3.0
+Para torso adulto, leia primeiro [anatomia e volume](references/torso.md). Preserve a escala do busto solicitada e use a referência do projeto quando disponível. Para revisão use views com --torso. O laboratório de produto é opcional e não serve como referência anatômica.
+
+## Prioridade do Muse • versão 3.1
 
 Use somente CPU. Leia [recursos e testes](references/cpu.md) antes de escolher qualidade e [referências e direção de arte](references/direcao.md) antes de modelar. Consulte os dois guias mesmo se a tarefa for descrita em uma frase. Para pedidos de pesquisa use scripts/refs.py como complemento à busca disponível. Para um diagnóstico rápido use scripts/profile_cpu.py. Para estudar modelagem paramétrica use scripts/atelier.py.
 

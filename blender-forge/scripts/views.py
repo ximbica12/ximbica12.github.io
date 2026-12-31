@@ -1,10 +1,13 @@
-"""Render an isolated asset in clay, four angles, in a disposable process."""
+"""Render an isolated asset in clay, four angles or six with --torso, in a disposable process."""
 import os, bpy, math, sys
 from pathlib import Path
 from mathutils import Vector
 if not bpy.app.background or not bpy.data.filepath:
     raise RuntimeError('Open a saved copy in background mode')
 args=sys.argv[sys.argv.index('--')+1:]
+torso='--torso' in args[1:]
+if torso:
+    args.remove('--torso')
 out=Path(args[0]).resolve()
 out.mkdir(parents=True,exist_ok=False)
 s=bpy.context.scene
@@ -52,7 +55,11 @@ for direction,power in [((-2,-3,4),3),((3,2,2),1.6)]:
     sun=place(bpy.data.lights.new('Key','SUN'),direction)
     sun.data.energy=power
     sun.data.angle=.18
-for label,d in [('front',(0,-1,0)),('right',(1,0,0)),('top',(0,0,1)),('rear3q',(-2,3,2))]:
+angles=[('front',(0,-1,0)),('right',(1,0,0)),('top',(0,0,1)),('rear3q',(-2,3,2))]
+if torso:
+    angles=[('front',(0,-1,0)),('right',(1,0,0)),('left',(-1,0,0)),
+            ('front3qR',(1,-1,0)),('front3qL',(-1,-1,0)),('back',(0,1,0))]
+for label,d in angles:
     cam=place(bpy.data.cameras.new(label),d)
     cam.data.type='ORTHO'
     cam.data.ortho_scale=radius*2.12

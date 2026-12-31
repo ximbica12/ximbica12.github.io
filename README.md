@@ -1,12 +1,18 @@
-# Blender Forge 3.0 • Muse em CPU
+# Blender Forge 3.1 • Muse em CPU
 
-[Skill](blender-forge/SKILL.md) · [Execução e teste visual](blender-forge/references/muse.md) · [Referências](blender-forge/references/direcao.md)
+[Guia de torso adulto](blender-forge/references/torso.md) · [Skill](blender-forge/SKILL.md) · [Configuração](blender-forge/references/muse.md)
 
-## Envie ao Muse
+## Atualização para o Muse
 
-> Atualize a Blender Forge para a versão 3.0 usando apenas a pasta https://github.com/ximbica12/ximbica12.github.io/tree/muse-blender-forge/blender-forge da branch muse-blender-forge. Revise a nova versão, preserve personalizações e guarde uma cópia anterior fora da pasta de skills. Confirme a versão descoberta. Use o Blender 4.5 LTS via BLENDER_BIN e siga references/muse.md. Faça o teste da alça em CPU e mostre overlay.png, a versão do Blender e o tempo medido. Se algo falhar, informe o erro e preserve o trabalho existente.
+> Atualize a Blender Forge para 3.1 pela pasta https://github.com/ximbica12/ximbica12.github.io/tree/muse-blender-forge/blender-forge e preserve suas personalizações. Confira a versão, leia references/torso.md e use o Blender 4.5 LTS em CPU. Para estudos de torso, recupere as referências do projeto e use views com --torso para conferir a forma em seis ângulos.
 
-## Por que inspecionar as partes
+## Revisão de anatomia
+
+A versão 3.1 inclui construção do tronco, volume do busto, distribuição de peso, contato e deformação. As câmeras ortográficas cobrem frente, dois perfis, dois ângulos frontais de três quartos e costas. O guia distingue proporções observadas de decisões artísticas.
+
+## Teste opcional de comparação de silhuetas
+
+O exemplo a seguir usa um produto para testar o comparador de imagens. Para anatomia, use as vistas do próprio projeto.
 
 ![Alça ausente destacada em laranja](alca.png)
 
