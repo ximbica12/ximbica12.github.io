@@ -16,7 +16,7 @@
 <label>Inclinação do tronco <output id="tval"></output><input type="range" id="tilt" min="-90" max="90" value="0"></label>
 <div class="line"><button id="kick">Impulso</button><button id="wave">Oscilar</button><button id="pause">Pausar</button></div>
 <h2>Deslocamento vertical</h2><div class="line"><small><b>Esq. da tela¹</b> &nbsp; <span id="value">Dir.¹</span></small><small id="reading"></small></div><canvas id="graph" width="510" height="132"></canvas>
-<small>¹ Posição na vista frontal, em mm.</small></aside></article>
+<small>¹ Movimento relativo ao tórax, em mm. <span style="color:#caa4ff">Roxo · tórax</span></small></aside></article>
 <footer><span>Modelo reduzido de molas e contato local · Estudo visual, sem calibração biomecânica.</span><span>Arraste para interagir · Role para ampliar</span></footer></main>
 <script>
 'use strict';
@@ -31,22 +31,13 @@ for(let i=0;i<N;i++){
  U[i]=(x+.26*y*Math.tanh(x/.06))*34; V[i]=(z-.27*y)*34;
 }
 let yaw=.12,pitch=.20,zoom=1,tool=0,drag=null,checker=true,wave=false,paused=false,dirty=true,clock=0,prev=0,hold=0,ballX=-.168,ballZ=.36;
-let springs,history;
-function reset(){springs=[{q:0,v:0,h:0,u:0},{q:0,v:0,h:0,u:0}]; history=[];clock=0;hold=0;dirty=true}
+let springs,history,base;
+function reset(){base={z:0,v:0,phase:0};springs=[{q:0,v:0,h:0,u:0},{q:0,v:0,h:0,u:0}]; history=[];clock=0;hold=0;dirty=true}
 reset();
+@MOTION@
 function physics(dt){
- const K=+$('stiff').value,D=+$('damp').value,a=$('tilt').value*Math.PI/180;
- clock+=dt;
- for(let i=0;i<2;i++){
-  const p=springs[i],r=springs[1-i],sx=i?.117:-.117;
-  let influence=tool===1?Math.exp(-(((sx-ballX)/.143)**2+((.36-ballZ)/.148)**2)):tool===2?1:0;
-  let force=wave?4.3*Math.sin(13*clock):0;
-  let approach=+$('press').value;
-  let target=tool?Math.max(0,(approach-38)*.00086)*influence:0;
-  p.v+=dt*(-K*p.q-D*p.v+force+3.2*(1-Math.cos(a))+13*(r.q-p.q)+target*90*(.36-ballZ));
-  p.u+=dt*(-K*p.h-D*p.u+3.5*Math.sin(a)-K*target+12*(r.h-p.h));
-  p.q=clamp(p.q+dt*p.v,-.082,.082);p.h=clamp(p.h+dt*p.u,-.095,.065);
- }
+ advance(dt,springs,base,{K:+$('stiff').value,D:+$('damp').value,a:$('tilt').value*Math.PI/180,
+  wave,tool,ballX,ballZ,approach:+$('press').value});
 }
 function camera(){
  let a=yaw,b=pitch,t=+$('tilt').value*Math.PI/180;
@@ -60,7 +51,7 @@ function draw(){
  pixels.fill(0);depth.fill(-1e4);norm.fill(0);
  for(let i=0,j=0;i<N;i++,j+=3){
   let x=ref[j],y=-ref[j+1],z=ref[j+2],w=mask[i],s=springs[x>0?1:0];
-  z+=w*s.q;y+=w*s.h;
+  z+=base.z+w*s.q;y+=w*s.h;
   if(tool===1&&w>0){
    let dx=x-ballX,dz=z-ballZ,inside=.085**2-dx*dx-dz*dz;
    if(inside>0)y=Math.min(y,ballY-Math.sqrt(inside));
@@ -113,7 +104,7 @@ function draw(){
 function graph(){
  let g=$('graph').getContext('2d');g.clearRect(0,0,510,132);
  g.strokeStyle='#394b60';g.lineWidth=2;g.beginPath();g.moveTo(0,66);g.lineTo(510,66);g.stroke();
- for(let i=0;i<2;i++){g.strokeStyle=i?'#ffbf78':'#70e1ce';g.lineWidth=3;g.beginPath();history.forEach((pair,k)=>g.lineTo(510-(history.length-1-k)*3,66-pair[i]*740));g.stroke()}
+ for(let i=0;i<3;i++){g.strokeStyle=['#70e1ce','#ffbf78','#caa4ff'][i];g.lineWidth=3;g.beginPath();history.forEach((pair,k)=>g.lineTo(510-(history.length-1-k)*3,66-pair[i]*740));g.stroke()}
  $('reading').textContent=springs.map(p=>(1000*p.q).toFixed(1)).join(' / ');
 }
 function sync(){
@@ -144,8 +135,8 @@ function frame(ms){
  if(!paused){
   hold+=dt;let old=springs.map(p=>[p.q,p.h]);
   while(hold>=1/120){physics(1/120);hold-=1/120}
-  if(wave||springs.some((p,i)=>Math.abs(p.q-old[i][0])+Math.abs(p.h-old[i][1])>.000008))dirty=true;
-  if(ms-lastGraph>=33){lastGraph=ms;history.push(springs.map(p=>p.q));if(history.length>170)history.shift();graph()}
+  if(wave||Math.abs(base.v)>.0001||springs.some((p,i)=>Math.abs(p.q-old[i][0])+Math.abs(p.h-old[i][1])>.000008))dirty=true;
+  if(ms-lastGraph>=33){lastGraph=ms;history.push([...springs.map(p=>p.q),base.z]);if(history.length>170)history.shift();graph()}
  }
  if(dirty){draw();dirty=false}requestAnimationFrame(frame);
 }

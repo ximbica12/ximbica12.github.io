@@ -3,9 +3,13 @@ name: forma-cpu
 description: Use no Muse para criação e revisão de torso adulto estilizado, modelagem paramétrica 3D, edição local de OBJ, comparação de vistas, controle de malha e exportação GLB estática ou com movimento amortecido em CPU.
 ---
 
-# Forma CPU 3.0
+# Forma CPU 3.1
 
 Execute o fluxo no Linux com Python 3.12, NumPy, SciPy e Pillow. Não inicie programas de criação 3D externos. Preserve projetos anteriores. Trabalhe em pastas novas, uma versão por tentativa. Use apenas o escopo autorizado do projeto. Não envie arquivos pessoais a serviços externos.
+
+## Aprendizado por experimentos
+
+Para estudar movimento ou desenvolver uma variação própria, leia [do catálogo ao experimento](references/oppaixiv.md). Formule uma hipótese, rode o teste de referência, altere uma variável e valide em outro movimento. Explique o que aprendeu antes de classificar a alteração como melhoria. Não atribua ao manequim a precisão de modelos externos.
 
 ## Estúdio interativo em CPU
 

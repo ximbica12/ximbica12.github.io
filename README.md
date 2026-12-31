@@ -1,10 +1,12 @@
-# Forma CPU 3.0
+# Forma CPU 3.1
 
 [Skill para Muse](forma-cpu/SKILL.md) · [Estúdio interativo](forma-cpu/references/studio.md) · [Geometria](forma-cpu/references/forma.md)
 
+[Pesquisa no oppaiXiv e testes de movimento](forma-cpu/references/oppaixiv.md)
+
 ## Mensagem para o Muse
 
-> Revise e atualize a skill Forma CPU 3.0 a partir de https://github.com/ximbica12/ximbica12.github.io/tree/muse-forma-cpu/forma-cpu . Copie a pasta completa incluindo scripts/studio.html. Preserve os projetos e personalizações. Siga references/studio.md. Gere uma base nova com braços curtos sem reutilizar o OBJ ou os parâmetros antigos. Teste o HTML interativo em CPU e entregue studio.html, GLB, OBJ e as seis vistas.
+> Revise e atualize a skill Forma CPU 3.1 a partir de https://github.com/ximbica12/ximbica12.github.io/tree/muse-forma-cpu/forma-cpu . Copie a pasta completa incluindo scripts/studio.html e scripts/motion.cjs. Leia references/oppaixiv.md, rode node scripts/test-motion.cjs e compare duas configurações alterando apenas o amortecimento. Preserve os projetos e personalizações. Siga references/studio.md. Gere uma base nova com braços curtos sem reutilizar o OBJ ou os parâmetros antigos. Teste o HTML interativo em CPU e entregue studio.html, GLB, OBJ e as seis vistas.
 
 ## Teste local
 
