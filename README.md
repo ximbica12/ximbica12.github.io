@@ -1,45 +1,15 @@
-# VaultCord verification page
+# Blender Forge • Muse
 
-> [!NOTE]  
-> You don't need to use GitHub anymore for VaultCord. You can choose the **Automatic** option on the dashboard to skip needing a GitHub account. GitHub simply gives you more customization over the design and text shown.
+[Instruções da skill](blender-forge/SKILL.md) · [Modelagem](blender-forge/references/modelagem.md) · [Física](blender-forge/references/fisica.md) · [Entrega](blender-forge/references/entrega.md)
 
-This is a verification page for the Discord backup bot [VaultCord](https://vaultcord.com) which can backup Discord members, Discord server channels, roles, messages, etc!
+## Cole no Muse
 
-![image](https://github.com/VaultCord/vaultcord.github.io/assets/83034852/7b8e8771-149d-48ec-a89f-94dfa139cded)
+> Instale a skill blender-forge de https://github.com/ximbica12/ximbica12.github.io/tree/muse-blender-forge/blender-forge . Use a branch muse-blender-forge. Revise SKILL.md, skill.yaml e os scripts antes de copiar a pasta completa para ~/workspace/custom-skills/blender-forge/ se esse diretório for suportado. Preserve skills existentes. Confirme a descoberta pelo nome e informe se consegue executar Blender. Não execute scripts durante a instalação.
 
-Click the **Use this template** button. Do <ins>**NOT**</ins> fork this repository. That will link your server to VaultCord which isn't good for privacy among other reasons.
+## Primeiro projeto
 
-Name your repository `your_username.github.io` so that it works correctly.
+Peça ao Muse para rodar o laboratório em pasta nova, auditar os quatro sólidos e explicar a diferença entre queda calculada e observada. Depois, peça a flange de seis furos do guia, com relatório de medidas e prévia em três quartos.
 
-![image](https://github.com/VaultCord/vaultcord.github.io/assets/83034852/e4071e0d-12ba-4c41-b212-a83810d34e87)
-![image](https://github.com/VaultCord/vaultcord.github.io/assets/83034852/56ea530e-47ef-45fc-ac76-8efde04f64bf)
+Blender 4.3.2 • 60 fps • 150 quadros • queda de 1,20 m • primeiro mínimo medido em 0,500 s • previsão de 0,495 s. O laboratório usa Blender em segundo plano, sem pacotes Python adicionais. A instalação da skill não instala o Blender.
 
-Click the top right avatar on GitHub to see your username. Mine is `wnelson03`, so I will set my repository name to `wnelson03.github.io`. Follow the same process to choose your repository name.
-
-If you followed this correctly, you will be able to go to the `.github.io` domain and it will have the verification page. You may need to wait a minute or two for GitHub to process the new repository.
-
-If you want your own custom domain such as `verify.mysite.com`, follow [these instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)
-
-### Verified message
-
-You can customize the verified message by changing the value for `vc-verify-success` in the `index.html` file.
-
-```html
-vc-verify-success="You are verified now!"
-```
-
-### Error message
-
-You can customize the error message by changing the value for `vc-verify-error` in the `index.html` file.
-
-```html
-vc-verify-error=="We have detected an error!"
-```
-
-### Captcha message
-
-You can customize the captcha message by changing the value for `vc-captcha-require` in the `index.html` file.
-
-```html
-vc-captcha-require="We require a captcha to check you are human!"
-```
+A pasta agents contém metadados opcionais para outros leitores de skills. O Muse pode usar SKILL.md e skill.yaml diretamente.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender Forge"
+  short_description: "Modelagem 3D, simulação física e validação no Blender"
+  default_prompt: "Use $blender-forge para modelar e validar uma cena física no Blender."
