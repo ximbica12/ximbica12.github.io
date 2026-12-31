@@ -1,10 +1,10 @@
-# Blender Forge 3.1 • Muse em CPU
+# Blender Forge 3.2 • revisão leve em CPU
 
-[Guia de torso adulto](blender-forge/references/torso.md) · [Skill](blender-forge/SKILL.md) · [Configuração](blender-forge/references/muse.md)
+[Modo leve](blender-forge/references/leve.md) · [Torso](blender-forge/references/torso.md) · [Skill](blender-forge/SKILL.md)
 
-## Atualização para o Muse
+> Muse, atualize a Blender Forge para 3.2 usando https://github.com/ximbica12/ximbica12.github.io/tree/muse-blender-forge/blender-forge e preserve os projetos e personalizações. Consulte references/leve.md. Para revisar volumes do torso use lite.py sobre OBJ triangulado, sem abrir Blender a cada alteração. Se só houver .blend, use proxy.py pelo lançador para exportar uma cópia uma vez. Mantenha o original para rig, física e acabamento. Verifique as seis vistas e informe o tempo real no seu ambiente.
 
-> Atualize a Blender Forge para 3.1 pela pasta https://github.com/ximbica12/ximbica12.github.io/tree/muse-blender-forge/blender-forge e preserve suas personalizações. Confira a versão, leia references/torso.md e use o Blender 4.5 LTS em CPU. Para estudos de torso, recupere as referências do projeto e use views com --torso para conferir a forma em seis ângulos.
+O editor leve usa NumPy e Pillow, com ajustes por região e seis vistas ortográficas. Trabalha com OBJ estático. O projeto editável permanece separado.
 
 ## Revisão de anatomia
 

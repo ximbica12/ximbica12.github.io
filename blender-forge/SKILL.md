@@ -7,9 +7,11 @@ description: Use para criar, ensinar, revisar ou corrigir modelos e animações 
 
 Trabalhe como artista técnico. Responda no idioma do pedido. Se a pessoa quer um ativo, construa e verifique o ativo. Se quer aprender, explique uma operação por vez com modo, seleção, comando, efeito esperado e um teste que revele o erro mais comum. Use nomes de controles pesquisáveis por F3 quando disponíveis.
 
-Para torso adulto, leia primeiro [anatomia e volume](references/torso.md). Preserve a escala do busto solicitada e use a referência do projeto quando disponível. Para revisão use views com --torso. O laboratório de produto é opcional e não serve como referência anatômica.
+Para revisão de formas e ajustes de volume com pouca memória, leia [modo leve](references/leve.md). Prefira scripts/lite.py para OBJ triangulado. Não inicialize Blender para abrir esse OBJ. Com um .blend e várias revisões, exporte uma cópia estática uma vez. Para rig, física e acabamento preserve o projeto original e use Blender quando necessário.
 
-## Prioridade do Muse • versão 3.1
+Para torso adulto, leia primeiro [anatomia e volume](references/torso.md). Preserve a escala do busto solicitada e use a referência do projeto quando disponível. Para revisão gere as seis vistas com lite.py ou views com --torso. O laboratório de produto é opcional e não serve como referência anatômica.
+
+## Prioridade do Muse • versão 3.2
 
 Use somente CPU. Leia [recursos e testes](references/cpu.md) antes de escolher qualidade e [referências e direção de arte](references/direcao.md) antes de modelar. Consulte os dois guias mesmo se a tarefa for descrita em uma frase. Para pedidos de pesquisa use scripts/refs.py como complemento à busca disponível. Para um diagnóstico rápido use scripts/profile_cpu.py. Para estudar modelagem paramétrica use scripts/atelier.py.
 
@@ -17,7 +19,7 @@ Antes de finalizar um modelo, examine as imagens produzidas por scripts/views.py
 
 ## Execução em CPU e revisão visual
 
-1. Leia [o fluxo do Muse](references/muse.md). Selecione o Blender 4.5 LTS verificado por BLENDER_BIN. Use scripts/forge.py para executar Blender. A versão no PATH pode ser diferente.
+1. Leia [o fluxo do Muse](references/muse.md). Selecione o Blender 4.5 LTS verificado por BLENDER_BIN. Use scripts/forge.py quando precisar executar Blender. Pule a seleção do executável para tarefas exclusivamente em OBJ. A versão no PATH pode ser diferente.
 2. Comece por fontes primárias, imagens do usuário e Commons. Em pesquisa externa faça uma consulta específica por vez. Use a câmera de referência para medir silhueta. Se tiver máscaras compatíveis, rode scripts/compare.py. Sem máscaras, compare os marcos em vistas equivalentes.
 3. Antes da entrega registre ao menos uma vista inspecionada, desvio ou hipótese e decisão. Uma nota alta de sobreposição pode esconder peça essencial ausente. Examine o mapa e teste também a função. Entregue .blend editável quando solicitado. Informe se houve apenas prévia, sem render final.
 4. Em personagem ou torso, siga a seção de anatomia no fluxo do Muse antes de subdividir. Em simulação, teste contatos com proxies antes de levar a geometria detalhada ao solver.

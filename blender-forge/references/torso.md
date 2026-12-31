@@ -17,7 +17,7 @@ Para um busto muito volumoso, preserve essa característica em perfil e três qu
 
 ## Revisão em seis ângulos
 
-Configure BLENDER_BIN conforme [o guia de execução](muse.md). Substitua Torso pelo nome real da malha e inclua as demais partes necessárias, separadas por espaços. O diretório de saída deve ser novo.
+Se houver OBJ triangulado do projeto, comece pelo [modo leve](leve.md). Para abrir o projeto .blend, configure BLENDER_BIN conforme [o guia de execução](muse.md). Substitua Torso pelo nome real da malha e inclua as demais partes necessárias, separadas por espaços. O diretório de saída deve ser novo.
 
 ```sh
 python3 scripts/forge.py --light views "$HOME/workspace/projeto/torso-v01.blend" "$HOME/workspace/projeto/vistas-v01" --torso Torso

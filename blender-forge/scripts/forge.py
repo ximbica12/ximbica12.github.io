@@ -27,9 +27,14 @@ def main():
     p.add_argument('--blender',default=os.environ.get('BLENDER_BIN','blender'))
     p.add_argument('--allow-other-version',action='store_true')
     p.add_argument('--light',action='store_true')
-    p.add_argument('task',choices=['atelier','views','lab','audit'])
+    p.add_argument('task',choices=['atelier','views','lab','audit','proxy'])
     p.add_argument('args',nargs=argparse.REMAINDER)
     a=p.parse_args()
+    if a.task=='views' and a.args and Path(a.args[0]).suffix.lower()=='.obj':
+        rest=[x for x in a.args[2:] if x!='--torso']
+        if len(a.args)<2 or rest:
+            p.error('Use views input.obj new_folder. Export only the required meshes.')
+        return subprocess.call([sys.executable,str(Path(__file__).with_name('lite.py')),*a.args[:2]])
     exe=shutil.which(os.path.expanduser(a.blender))
     if not exe:
         p.error('Set BLENDER_BIN to the verified Blender executable')
@@ -41,7 +46,7 @@ def main():
     if light:
         threads=min(2,threads)
     cmd=[exe,'-b','--factory-startup','-Y']
-    if a.task in ('views','audit'):
+    if a.task in ('views','audit','proxy'):
         if len(a.args)<2 or not Path(a.args[0]).is_file() or Path(a.args[0]).suffix.lower()!='.blend':
             p.error('Expected input.blend followed by a NEW output path')
         cmd.append(str(Path(a.args.pop(0)).resolve()))
